@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Happy Navratri 🦁</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --deep-gold: #FF8C00;
+    --orange: #FF4500;
+    --saffron: #FF6720;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  html, body {
+    width:100%; height:100%;
+    overflow:hidden;
+    font-family:'Rajdhani',sans-serif;
+    background:#000;
+    touch-action:none;
+  }
+
+  /* ===== PAGES ===== */
+  .page {
+    position:fixed; top:0; left:0;
+    width:100%; height:100%;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    overflow:hidden;
+    transition:transform 0.75s cubic-bezier(0.77,0,0.175,1), opacity 0.75s ease;
+  }
+  .page.hidden  { transform:translateY(100%);  opacity:0; pointer-events:none; }
+  .page.active  { transform:translateY(0);     opacity:1; pointer-events:all;  }
+  .page.exit-up { transform:translateY(-100%); opacity:0; pointer-events:none; }
+
+  /* ===== NAV DOTS ===== */
+  .nav-dots {
+    position:fixed; right:14px; top:50%; transform:translateY(-50%);
+    z-index:999; display:flex; flex-direction:column; gap:11px;
+  }
+  .dot {
+    width:11px; height:11px; border-radius:50%;
+    background:rgba(255,215,0,0.25); border:2px solid rgba(255,215,0,0.7);
+    cursor:pointer; transition:all 0.3s;
+  }
+  .dot.active { background:gold; transform:scale(1.4); box-shadow:0 0 10px gold; }
+
+  /* ===== STARS ===== */
+  .stars { position:absolute; top:0; left:0; width:100%; height:100%; overflow:hidden; z-index:0; pointer-events:none; }
+  .star  { position:absolute; background:white; border-radius:50%; animation:twinkle 2s infinite alternate; }
+  @keyframes twinkle { 0%{opacity:0.2;transform:scale(0.8)} 100%{opacity:1;transform:scale(1.2)} }
+
+  /* ===== RANGOLI BORDER ===== */
+  .rangoli-border { position:absolute; inset:0; pointer-events:none; z-index:2; }
+  .rangoli-border::before, .rangoli-border::after {
+    content:''; position:absolute; border-radius:50%;
+    border:2px solid transparent; animation:rSpin 8s linear infinite;
+  }
+  .rangoli-border::before { inset:5%; border-top-color:rgba(255,215,0,0.15); border-bottom-color:rgba(255,80,0,0.15); }
+  .rangoli-border::after  { inset:8%; border-left-color:rgba(255,150,0,0.1); border-right-color:rgba(200,0,200,0.1); animation-direction:reverse; }
+  @keyframes rSpin { to{transform:rotate(360deg)} }
+
+  /* ===== SHARED ===== */
+  @keyframes shimmer  { to{background-position:200% center} }
+  @keyframes float    { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  @keyframes spin     { to{transform:rotate(360deg)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ==========================================================
+     NAV BUTTONS — BOTTOM OF EACH PAGE
+  ========================================================== */
+  .btn-row {
+    position:absolute; bottom:20px; left:0; right:0;
+    display:flex; justify-content:center; gap:14px;
+    z-index:100; padding:0 16px;
+  }
+
+  .nbtn {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:14px 28px;
+    border:none; border-radius:50px;
+    cursor:pointer;
+    font-family:'Rajdhani',sans-serif; font-weight:700;
+    font-size:clamp(14px,4vw,18px);
+    letter-spacing:0.5px;
+    white-space:nowrap;
+    position:relative; overflow:hidden;
+    transition:transform 0.12s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+  }
+  .nbtn:active { transform:scale(0.92) !important; }
+
+  /* Ripple */
+  .nbtn .rpl {
+    position:absolute; border-radius:50%;
+    background:rgba(255,255,255,0.4);
+    transform:scale(0); animation:rpl 0.5s ease-out forwards;
+    pointer-events:none;
+  }
+  @keyframes rpl { to{transform:scale(5);opacity:0} }
+
+  /* NEXT (gold-fire) */
+  .nbtn-next {
+    background:linear-gradient(120deg,#FF4500,#FFD700,#FF8C00,#FF4500);
+    background-size:250% auto;
+    color:#1a0000;
+    box-shadow:0 4px 20px rgba(255,120,0,0.6), 0 0 0 2px rgba(255,215,0,0.35);
+    animation:shimmer 2.5s linear infinite, btnGlow 2.5s ease-in-out infinite;
+  }
+  @keyframes btnGlow {
+    0%,100%{ box-shadow:0 4px 20px rgba(255,120,0,0.55),0 0 0 2px rgba(255,215,0,0.3); }
+    50%    { box-shadow:0 6px 32px rgba(255,160,0,0.85),0 0 0 3px rgba(255,215,0,0.65),0 0 20px rgba(255,80,0,0.4); }
+  }
+
+  /* BACK (ghost) */
+  .nbtn-back {
+    background:rgba(255,255,255,0.06);
+    color:rgba(255,215,0,0.9);
+    border:1.5px solid rgba(255,215,0,0.45);
+    box-shadow:0 2px 12px rgba(0,0,0,0.5);
+    backdrop-filter:blur(6px);
+  }
+
+  /* RESTART (teal-gold) */
+  .nbtn-restart {
+    background:linear-gradient(120deg,#00CCFF,#00FFAA,#FFD700,#00CCFF);
+    background-size:250% auto;
+    color:#001a10;
+    box-shadow:0 4px 18px rgba(0,200,180,0.5);
+    animation:shimmer 3s linear infinite;
+  }
+
+  /* ==========================================================
+     PAGE 1
+  ========================================================== */
+  #page1 { background:radial-gradient(ellipse at center,#1a0020 0%,#0a0010 60%,#000 100%); }
+
+  .mring {
+    position:absolute; border-radius:50%; border:2px solid;
+    left:50%; top:50%; transform:translate(-50%,-50%);
+    animation:spin linear infinite;
+  }
+
+  .p1-inner {
+    position:relative; z-index:10;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    padding:16px; padding-bottom:96px;
+  }
+
+  .om {
+    font-size:clamp(58px,17vw,115px);
+    text-shadow:0 0 20px gold,0 0 40px orange,0 0 80px red;
+    animation:omP 2s ease-in-out infinite;
+    filter:drop-shadow(0 0 22px gold);
+  }
+  @keyframes omP {
+    0%,100%{transform:scale(1) rotateY(0)} 50%{transform:scale(1.08) rotateY(10deg)}
+  }
+
+  .p1-title {
+    font-family:'Cinzel Decorative',serif; font-size:clamp(20px,6.5vw,50px); font-weight:900;
+    background:linear-gradient(135deg,#FFD700 0%,#FF8C00 40%,#FF4500 70%,#FFD700 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    background-size:200% auto; animation:shimmer 3s linear infinite;
+    filter:drop-shadow(0 4px 8px rgba(255,140,0,0.6));
+    margin:10px 0 5px; letter-spacing:2px;
+  }
+  .p1-sub {
+    font-size:clamp(12px,3.5vw,19px); color:#ff9;
+    letter-spacing:6px; text-transform:uppercase; margin-bottom:10px;
+  }
+  .kalash-row {
+    display:flex; gap:14px; align-items:center;
+    font-size:clamp(24px,7vw,44px);
+    filter:drop-shadow(0 0 10px gold);
+    animation:float 3s ease-in-out infinite;
+  }
+  .diya { position:absolute; z-index:1; animation:dFloat linear infinite; }
+  @keyframes dFloat {
+    0%  {transform:translateY(110vh) rotate(0);   opacity:0}
+    10% {opacity:1}
+    90% {opacity:1}
+    100%{transform:translateY(-20vh) rotate(360deg);opacity:0}
+  }
+
+  /* ==========================================================
+     PAGE 2
+  ========================================================== */
+  #page2 { background:radial-gradient(ellipse at top,#2d0a00 0%,#1a0000 50%,#000 100%); }
+
+  .gate-scene {
+    position:relative; z-index:10;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    width:100%; padding:8px; padding-bottom:96px;
+  }
+  .gate-wrap { width:min(320px,88vw); margin:0 auto; }
+  .gate-svg {
+    width:100%;
+    filter:drop-shadow(0 0 20px #FF6720) drop-shadow(0 0 40px #FF4500);
+    animation:gGlow 2s ease-in-out infinite alternate;
+  }
+  @keyframes gGlow {
+    from{filter:drop-shadow(0 0 15px #FF6720) drop-shadow(0 0 30px #FF4500)}
+    to  {filter:drop-shadow(0 0 30px #FFD700) drop-shadow(0 0 60px #FF6720)}
+  }
+  .lion-wrap {
+    font-size:clamp(64px,18vw,110px);
+    animation:lionR 3s ease-in-out infinite;
+    filter:drop-shadow(0 0 20px rgba(255,160,0,0.8));
+    margin-top:-10px; z-index:5; position:relative;
+  }
+  @keyframes lionR {
+    0%,100%{transform:scale(1) rotate(-2deg)}
+    25%    {transform:scale(1.06) rotate(2deg)}
+    50%    {transform:scale(1.1) rotate(-1deg)}
+    75%    {transform:scale(1.04) rotate(1deg)}
+  }
+  .nav-title {
+    font-family:'Cinzel Decorative',serif; font-size:clamp(18px,6vw,42px); font-weight:900;
+    background:linear-gradient(90deg,#FF4500,#FFD700,#FF4500);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    background-size:200% auto; animation:shimmer 2s linear infinite;
+    filter:drop-shadow(0 3px 6px rgba(255,80,0,0.5)); margin:8px 0 3px;
+  }
+  .nav-sub { color:#ffcc88; font-size:clamp(11px,3.2vw,17px); letter-spacing:4px; text-transform:uppercase; margin-bottom:5px; }
+  .lamp-row { display:flex; gap:9px; font-size:clamp(20px,5.5vw,32px); margin-top:5px; animation:lSwing 2s ease-in-out infinite; }
+  @keyframes lSwing { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+  .petal { position:absolute; animation:pFall linear infinite; z-index:1; }
+  @keyframes pFall {
+    0%  {transform:translateY(-50px) rotate(0);   opacity:0}
+    5%  {opacity:1}
+    95% {opacity:1}
+    100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+  }
+
+  /* ==========================================================
+     PAGE 3
+  ========================================================== */
+  #page3 { background:radial-gradient(ellipse at center,#001a2d 0%,#000d1a 60%,#000 100%); perspective:800px; }
+
+  .p3-inner {
+    position:relative; z-index:10;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    padding:12px; padding-bottom:100px;
+    transform-style:preserve-3d;
+  }
+  .bhai-lbl { font-size:clamp(10px,3.2vw,15px); color:#aaffcc; letter-spacing:7px; text-transform:uppercase; margin-bottom:4px; opacity:0.8; }
+  .yogi-name {
+    font-family:'Cinzel Decorative',serif; font-size:clamp(34px,13vw,95px); font-weight:900;
+    color:transparent; -webkit-text-stroke:2px var(--gold);
+    text-shadow:0 0 30px gold,0 0 60px orange,4px 4px 0 rgba(255,140,0,0.4),8px 8px 0 rgba(255,100,0,0.2);
+    animation:y3d 4s ease-in-out infinite; transform-style:preserve-3d;
+  }
+  @keyframes y3d {
+    0%,100%{transform:rotateY(-8deg) rotateX(3deg) scale(1)}
+    25%    {transform:rotateY(8deg)  rotateX(-3deg) scale(1.04)}
+    50%    {transform:rotateY(0deg)  rotateX(5deg)  scale(1.08)}
+    75%    {transform:rotateY(-5deg) rotateX(-2deg) scale(1.02)}
+  }
+  .bhai-emoji { font-size:clamp(36px,11vw,75px); animation:float 3s ease-in-out infinite; margin:6px 0; filter:drop-shadow(0 0 15px rgba(255,200,0,0.6)); }
+  .tuggu-box {
+    margin-top:12px; padding:11px 24px;
+    background:linear-gradient(135deg,rgba(255,215,0,0.15),rgba(255,80,0,0.1));
+    border:1px solid rgba(255,215,0,0.4); border-radius:16px;
+    backdrop-filter:blur(8px);
+    animation:tPulse 3s ease-in-out infinite;
+  }
+  @keyframes tPulse {
+    0%,100%{box-shadow:0 0 20px rgba(255,215,0,0.2)}
+    50%    {box-shadow:0 0 40px rgba(255,215,0,0.5),0 0 80px rgba(255,100,0,0.2)}
+  }
+  .tuggu-iam  { font-size:clamp(10px,2.8vw,13px); color:#ffcc88; letter-spacing:5px; text-transform:uppercase; opacity:0.7; }
+  .tuggu-name {
+    font-family:'Cinzel Decorative',serif; font-size:clamp(20px,7.5vw,46px); font-weight:900;
+    background:linear-gradient(135deg,#00FFAA,#00CCFF,#FF69B4,#FFD700);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    background-size:300% auto; animation:shimmer 2s linear infinite;
+  }
+
+  .nav3-bg { position:absolute; inset:0; z-index:1; overflow:hidden; }
+  .ficon   { position:absolute; animation:iFloat linear infinite; opacity:0.6; }
+  @keyframes iFloat {
+    0%  {transform:translateY(110vh) rotate(0) scale(0.5);opacity:0}
+    10% {opacity:0.7}
+    90% {opacity:0.7}
+    100%{transform:translateY(-100px) rotate(360deg) scale(1);opacity:0}
+  }
+  .cube3d {
+    position:absolute; border:1px solid rgba(255,215,0,0.3);
+    animation:cSpin linear infinite; transform-style:preserve-3d;
+  }
+  @keyframes cSpin {
+    0%  {transform:rotate3d(1,1,0,0deg)}
+    100%{transform:rotate3d(1,1,0,360deg)}
+  }
+
+  /* ===== TOAST ===== */
+  #toast {
+    position:fixed; bottom:88px; left:50%; transform:translateX(-50%);
+    background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.4);
+    color:gold; font-size:13px; letter-spacing:2px;
+    padding:8px 22px; border-radius:20px;
+    backdrop-filter:blur(8px); z-index:9999;
+    opacity:0; pointer-events:none;
+    transition:opacity 0.35s ease;
+    white-space:nowrap;
+  }
+  #toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- NAV DOTS -->
+<div class="nav-dots">
+  <div class="dot active" onclick="goTo(0,'up')"></div>
+  <div class="dot"        onclick="goTo(1,'up')"></div>
+  <div class="dot"        onclick="goTo(2,'up')"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- =========================================
+     PAGE 1 — GRAND INTRO
+========================================= -->
+<div class="page active" id="page1">
+  <div class="stars" id="s1"></div>
+  <div class="rangoli-border"></div>
+
+  <!-- Mandala rings -->
+  <div class="mring" style="width:min(270px,78vw);height:min(270px,78vw);border-color:rgba(255,140,0,0.4);animation-duration:12s;"></div>
+  <div class="mring" style="width:min(210px,60vw);height:min(210px,60vw);border-color:rgba(255,215,0,0.3);animation-duration:8s;animation-direction:reverse;"></div>
+  <div class="mring" style="width:min(150px,43vw);height:min(150px,43vw);border-color:rgba(255,80,0,0.5);animation-duration:5s;"></div>
+
+  <div class="p1-inner">
+    <div class="om">🕉️</div>
+    <div class="kalash-row">🪔 🏺 🌸 🏺 🪔</div>
+    <div class="p1-title">HAPPY NAVRATRI</div>
+    <div class="p1-sub">✦ Jai Mata Di ✦</div>
+  </div>
+
+  <!-- ▼ BUTTON ROW PAGE 1 -->
+  <div class="btn-row">
+    <button class="nbtn nbtn-next" onclick="tap(1,'up',this)">
+      Lion Gate &nbsp;🦁 &nbsp;▶
+    </button>
+  </div>
+</div>
+
+<!-- =========================================
+     PAGE 2 — GATE + LION
+========================================= -->
+<div class="page hidden" id="page2">
+  <div class="stars" id="s2"></div>
+  <div class="rangoli-border"></div>
+
+  <div class="gate-scene">
+    <div class="gate-wrap">
+      <svg class="gate-svg" viewBox="0 0 340 220" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   style="stop-color:#8B4513"/>
+            <stop offset="40%"  style="stop-color:#CD7F32"/>
+            <stop offset="60%"  style="stop-color:#FFD700"/>
+            <stop offset="100%" style="stop-color:#8B4513"/>
+          </linearGradient>
+          <linearGradient id="ag" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%"   style="stop-color:#FF4500"/>
+            <stop offset="50%"  style="stop-color:#FFD700"/>
+            <stop offset="100%" style="stop-color:#FF4500"/>
+          </linearGradient>
+          <filter id="gw">
+            <feGaussianBlur stdDeviation="3" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect x="20" y="60" width="40" height="160" rx="4" fill="url(#gg)" filter="url(#gw)"/>
+        <rect x="280" y="60" width="40" height="160" rx="4" fill="url(#gg)" filter="url(#gw)"/>
+        <rect x="24" y="70" width="32" height="8" rx="2" fill="rgba(255,215,0,0.5)"/>
+        <rect x="24" y="90" width="32" height="8" rx="2" fill="rgba(255,215,0,0.5)"/>
+        <rect x="284" y="70" width="32" height="8" rx="2" fill="rgba(255,215,0,0.5)"/>
+        <rect x="284" y="90" width="32" height="8" rx="2" fill="rgba(255,215,0,0.5)"/>
+        <rect x="15" y="50" width="310" height="20" rx="4" fill="url(#gg)" filter="url(#gw)"/>
+        <path d="M60,60 Q170,-30 280,60" stroke="url(#ag)" stroke-width="8" fill="none" filter="url(#gw)"/>
+        <path d="M60,60 Q170,-10 280,60" stroke="rgba(255,215,0,0.4)" stroke-width="3" fill="none"/>
+        <circle cx="170" cy="10" r="14" fill="#CC0000" stroke="#FFD700" stroke-width="3" filter="url(#gw)"/>
+        <text x="170" y="16" text-anchor="middle" font-size="14" fill="#FFD700">✦</text>
+        <circle cx="90"  cy="38" r="8" fill="#FF4500" stroke="#FFD700" stroke-width="2"/>
+        <circle cx="250" cy="38" r="8" fill="#FF4500" stroke="#FFD700" stroke-width="2"/>
+        <text x="90"  y="44" text-anchor="middle" font-size="9" fill="#FFD700">🌸</text>
+        <text x="250" y="44" text-anchor="middle" font-size="9" fill="#FFD700">🌸</text>
+        <rect x="65"  y="60" width="95" height="160" rx="3" fill="rgba(100,40,0,0.8)" stroke="#CD7F32" stroke-width="2"/>
+        <rect x="180" y="60" width="95" height="160" rx="3" fill="rgba(100,40,0,0.8)" stroke="#CD7F32" stroke-width="2"/>
+        <circle cx="112" cy="140" r="18" fill="none" stroke="#FFD700" stroke-width="1.5" opacity="0.6"/>
+        <text x="112" y="147" text-anchor="middle" font-size="20" fill="#FFD700" opacity="0.8">🪔</text>
+        <circle cx="228" cy="140" r="18" fill="none" stroke="#FFD700" stroke-width="1.5" opacity="0.6"/>
+        <text x="228" y="147" text-anchor="middle" font-size="20" fill="#FFD700" opacity="0.8">🪔</text>
+        <line x1="40"  y1="50" x2="40"  y2="10" stroke="#CC0000" stroke-width="2"/>
+        <polygon points="40,10 40,30 58,20" fill="#CC0000"/>
+        <line x1="300" y1="50" x2="300" y2="10" stroke="#CC0000" stroke-width="2"/>
+        <polygon points="300,10 300,30 282,20" fill="#CC0000"/>
+        <line x1="170" y1="50" x2="170" y2="5" stroke="#FF4500" stroke-width="2"/>
+        <polygon points="170,5 170,22 185,13" fill="#FF4500"/>
+        <path d="M40,50 Q80,65 120,55 Q160,65 200,55 Q240,65 280,55 Q300,60 300,50" stroke="#FF69B4" stroke-width="2" fill="none" opacity="0.8"/>
+        <text x="80" y="54" font-size="8">🌸</text>
+        <text x="160" y="58" font-size="8">🌼</text>
+        <text x="240" y="54" font-size="8">🌸</text>
+      </svg>
+    </div>
+
+    <div class="lion-wrap">🦁</div>
+    <div class="nav-title">HAPPY NAVRATRI</div>
+    <div class="nav-sub">Jai Mata Di 🙏</div>
+    <div class="lamp-row">🪔🌸🏵️🌸🪔</div>
+  </div>
+
+  <!-- ▼ BUTTON ROW PAGE 2 -->
+  <div class="btn-row">
+    <button class="nbtn nbtn-back" onclick="tap(0,'down',this)">
+      ◀ &nbsp;Wapas
+    </button>
+    <button class="nbtn nbtn-next" onclick="tap(2,'up',this)">
+      YOGIBHAI &nbsp;👑 &nbsp;▶
+    </button>
+  </div>
+</div>
+
+<!-- =========================================
+     PAGE 3 — YOGIBHAI
+========================================= -->
+<div class="page hidden" id="page3">
+  <div class="nav3-bg" id="bg3"></div>
+  <div class="stars" id="s3"></div>
+
+  <div class="p3-inner">
+    <div class="bhai-lbl">🌺 TUGGU 🌺</div>
+    <div class="yogi-name">YOGIBHAI</div>
+    <div class="bhai-emoji">👑</div>
+
+    <div style="display:flex;gap:11px;margin:5px 0;font-size:clamp(16px,5vw,26px);animation:float 2.5s ease-in-out infinite;">
+      🌸🦁🪔🏺🌸
+    </div>
+
+    <div style="color:#ff9;font-size:clamp(10px,2.8vw,13px);letter-spacing:4px;text-transform:uppercase;margin:3px 0;">
+      Navratri Mubarak Ho Bhaiya!
+    </div>
+
+    <div class="tuggu-box">
+      <div class="tuggu-iam">I AM</div>
+      <div class="tuggu-name">TUGGU</div>
+      <div style="color:rgba(255,220,150,0.7);font-size:clamp(10px,2.8vw,13px);margin-top:3px;letter-spacing:2px;">
+        Tera Chota Bhai 🤗
+      </div>
+    </div>
+
+    <div style="margin-top:11px;padding:9px 18px;background:rgba(255,100,0,0.1);border:1px solid rgba(255,140,0,0.3);border-radius:12px;color:#ffcc88;font-size:clamp(10px,2.8vw,12px);letter-spacing:1px;text-align:center;max-width:280px;">
+      🙏 Mata Rani Ka Aashirwad<br>Hamesha Tumpe Bana Rahe 🙏
+    </div>
+
+    <div style="margin-top:8px;font-size:clamp(20px,6.5vw,32px);animation:float 3s ease-in-out infinite 0.5s;">
+      🎉🎊✨🎉🎊
+    </div>
+  </div>
+
+  <!-- ▼ BUTTON ROW PAGE 3 -->
+  <div class="btn-row">
+    <button class="nbtn nbtn-back" onclick="tap(1,'down',this)">
+      ◀ &nbsp;Gate
+    </button>
+    <button class="nbtn nbtn-restart" onclick="tap(0,'down',this)">
+      🔁 &nbsp;Shuru Se
+    </button>
+  </div>
+</div>
+
+<script>
+// ======================================================
+// CORE STATE
+// ======================================================
+let cur = 0, busy = false;
+const pages = document.querySelectorAll('.page');
+const dots  = document.querySelectorAll('.dot');
+
+// ======================================================
+// NAVIGATION
+// ======================================================
+function goTo(n, dir) {               // dir = 'up' | 'down'
+  if (busy || n === cur) return;
+  busy = true;
+
+  const prev = cur;
+  cur = n;
+
+  const outY = dir === 'up' ? '-100%' : '100%';
+  const inY  = dir === 'up' ?  '100%' : '-100%';
+
+  // --- outgoing ---
+  const po = pages[prev];
+  po.style.transition = 'transform 0.75s cubic-bezier(0.77,0,0.175,1), opacity 0.75s ease';
+  po.style.transform  = `translateY(${outY})`;
+  po.style.opacity    = '0';
+  po.style.pointerEvents = 'none';
+  dots[prev].classList.remove('active');
+
+  // --- incoming: position off screen instantly, no transition ---
+  const pi = pages[cur];
+  pi.classList.remove('hidden');
+  pi.style.transition    = 'none';
+  pi.style.transform     = `translateY(${inY})`;
+  pi.style.opacity       = '0';
+  pi.style.pointerEvents = 'none';
+
+  // Force reflow so the initial off-screen position is painted
+  pi.offsetHeight;                    // ← layout flush
+
+  // --- now animate in ---
+  pi.style.transition = 'transform 0.75s cubic-bezier(0.77,0,0.175,1), opacity 0.75s ease';
+  pi.style.transform  = 'translateY(0)';
+  pi.style.opacity    = '1';
+  dots[cur].classList.add('active');
+
+  setTimeout(() => {
+    po.classList.add('hidden');
+    po.style.cssText = '';             // reset all inline styles
+    pi.style.pointerEvents = 'all';
+    pi.style.transition    = '';
+    busy = false;
+  }, 800);
+}
+
+// ======================================================
+// TAP HANDLER (button click with ripple)
+// ======================================================
+const toastMsgs = [
+  '🙏 Jai Mata Di!', '🦁 Sher Wali Mata Ki Jai!',
+  '👑 Navratri Mubarak!', '🌸 Jai Sheranwali!'
+];
+let toastTimer = null;
+
+function tap(n, dir, btn) {
+  // Ripple
+  const r = document.createElement('span');
+  r.className = 'rpl';
+  const rc = btn.getBoundingClientRect();
+  const sz = Math.max(rc.width, rc.height);
+  r.style.width  = r.style.height = sz + 'px';
+  r.style.left   = (rc.width  / 2 - sz / 2) + 'px';
+  r.style.top    = (rc.height / 2 - sz / 2) + 'px';
+  btn.appendChild(r);
+  setTimeout(() => r.remove(), 600);
+
+  // Toast
+  const msg = toastMsgs[Math.floor(Math.random() * toastMsgs.length)];
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+
+  // Navigate after brief delay (ripple visible)
+  setTimeout(() => goTo(n, dir), 130);
+}
+
+// ======================================================
+// SWIPE SUPPORT
+// ======================================================
+let ty = 0, tx = 0;
+document.addEventListener('touchstart', e => {
+  ty = e.touches[0].clientY;
+  tx = e.touches[0].clientX;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const dy = ty - e.changedTouches[0].clientY;
+  const dx = tx - e.changedTouches[0].clientX;
+  if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 55) {
+    if (dy > 0 && cur < 2) goTo(cur + 1, 'up');
+    if (dy < 0 && cur > 0) goTo(cur - 1, 'down');
+  }
+}, { passive: true });
+
+// Mouse wheel (desktop)
+let wt = false;
+document.addEventListener('wheel', e => {
+  if (wt) return; wt = true;
+  setTimeout(() => wt = false, 900);
+  if (e.deltaY >  30 && cur < 2) goTo(cur + 1, 'up');
+  if (e.deltaY < -30 && cur > 0) goTo(cur - 1, 'down');
+}, { passive: true });
+
+// ======================================================
+// STARS
+// ======================================================
+function makeStars(id, n) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 2.5 + 0.8;
+    s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${1.5+Math.random()*2}s;`;
+    c.appendChild(s);
+  }
+}
+makeStars('s1',80); makeStars('s2',60); makeStars('s3',70);
+
+// ======================================================
+// PAGE 1 — FLOATING DIYAS
+// ======================================================
+const diyaE = ['🪔','🌸','✨','🌟','💫'];
+function spawnDiya() {
+  const d = document.createElement('div');
+  d.className = 'diya';
+  d.textContent = diyaE[Math.floor(Math.random()*diyaE.length)];
+  d.style.cssText = `left:${Math.random()*90}%;animation-duration:${5+Math.random()*6}s;animation-delay:${Math.random()*2}s;font-size:${15+Math.random()*18}px;`;
+  document.getElementById('page1').appendChild(d);
+  setTimeout(() => d.remove(), 13000);
+}
+setInterval(spawnDiya, 900);
+
+// ======================================================
+// PAGE 2 — PETALS
+// ======================================================
+const petalE = ['🌸','🌺','🌼','🌹','🏵️'];
+function spawnPetal() {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.textContent = petalE[Math.floor(Math.random()*petalE.length)];
+  p.style.cssText = `left:${Math.random()*95}%;top:-40px;animation-duration:${4+Math.random()*5}s;animation-delay:${Math.random()*2}s;font-size:${11+Math.random()*14}px;`;
+  document.getElementById('page2').appendChild(p);
+  setTimeout(() => p.remove(), 11000);
+}
+setInterval(spawnPetal, 650);
+
+// ======================================================
+// PAGE 3 — ICONS + 3D CUBES
+// ======================================================
+const iconsE = ['🪔','🌸','✨','🏺','🌺','💫','🌟','🎊','🎉','🦁'];
+function spawnIcon() {
+  const ic = document.createElement('div');
+  ic.className = 'ficon';
+  ic.textContent = iconsE[Math.floor(Math.random()*iconsE.length)];
+  ic.style.cssText = `left:${Math.random()*95}%;animation-duration:${5+Math.random()*6}s;animation-delay:${Math.random()*2}s;font-size:${13+Math.random()*17}px;`;
+  document.getElementById('bg3').appendChild(ic);
+  setTimeout(() => ic.remove(), 13000);
+}
+setInterval(spawnIcon, 550);
+
+(function addCubes(){
+  const bg = document.getElementById('bg3');
+  for (let i = 0; i < 8; i++) {
+    const c = document.createElement('div');
+    c.className = 'cube3d';
+    const s = 18 + Math.random()*28;
+    c.style.cssText = `left:${Math.random()*90}%;top:${Math.random()*90}%;opacity:${0.12+Math.random()*0.22};animation-duration:${4+Math.random()*8}s;width:${s}px;height:${s}px;`;
+    bg.appendChild(c);
+  }
+})();
+</script>
+</body>
+</html>
